@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente Web de Validación de Cédula</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 50px; }
+        .container { max-width: 500px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
+        h1 { color: #007bff; text-align: center; }
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input[type="text"] { width: 90%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 15px; margin-top: 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        #resultado { margin-top: 25px; padding: 15px; border-radius: 5px; font-size: 1.1em; text-align: center; }
+        .valido { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .invalido { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Validación de Cédula (WS Cliente)</h1>
+    <p>Utiliza el servicio web PHP para validar el dígito verificador.</p>
+    
+    <label for="cedula">Cédula de Identidad (11 dígitos):</label>
+    <input type="text" id="cedula" placeholder="Ej: 00112345678" maxlength="11">
+    
+    <button onclick="consumirServicioWeb()">Validar Cédula</button>
+    
+    <div id="resultado">Esperando entrada...</div>
+</div>
+
+<script>
+    // URL del Servicio Web (Ajuste si su carpeta se llama diferente)
+    const WS_URL = 'validar_cedula_ws.php';
+
+    function consumirServicioWeb() {
+        const cedula = document.getElementById('cedula').value.replace(/[^0-9]/g, '');
+        const resultadoDiv = document.getElementById('resultado');
+
+        if (cedula.length !== 11) {
+            resultadoDiv.className = 'invalido';
+            resultadoDiv.innerText = 'Error: Debe ingresar exactamente 11 dígitos.';
+            return;
+        }
+
+        resultadoDiv.innerText = 'Validando con el Servicio Web...';
+        resultadoDiv.className = '';
+
+        // Llamada AJAX (Fetch API) al Servicio Web PHP
+        fetch(WS_URL + '?cedula=' + cedula)
+            .then(response => response.json())
+            .then(data => {
+                if (data.valido) {
+                    resultadoDiv.className = 'valido';
+                } else {
+                    resultadoDiv.className = 'invalido';
+                }
+                resultadoDiv.innerText = `${data.mensaje}`;
+            })
+            .catch(error => {
+                console.error('Error al consumir el servicio:', error);
+                resultadoDiv.className = 'invalido';
+                resultadoDiv.innerText = 'Error de conexión con el servidor (Verifique XAMPP).';
+            });
+    }
+</script>
+
+</body>
+</html>
